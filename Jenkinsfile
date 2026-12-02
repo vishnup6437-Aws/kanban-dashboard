@@ -59,6 +59,8 @@ pipeline {
                     docker run -d \
                         --name ${env.APP_CONTAINER} \
                         --restart unless-stopped \
+                        --memory="512m" \
+                        --cpus="0.50" \
                         -p ${env.APP_PORT}:8080 \
                         ${env.DOCKER_IMAGE}:${env.IMAGE_TAG}
                 """
