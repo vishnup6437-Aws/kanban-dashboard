@@ -30,12 +30,20 @@ pipeline {
 
         stage('Push to Docker Hub') {
             steps {
-                script {
-                    docker.withRegistry('https://index.docker.io/v1/', env.DOCKER_CREDENTIALS) {
-                        sh """
-                            docker push ${env.DOCKER_IMAGE}:${env.IMAGE_TAG}
-                        """
-                    }
+                withCredentials([usernamePassword(
+                    credentialsId: env.DOCKER_CREDENTIALS,
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login \
+                            --username "$DOCKER_USER" \
+                            --password-stdin
+
+                        docker push "$DOCKER_IMAGE:$IMAGE_TAG"
+
+                        docker logout
+                    '''
                 }
             }
         }
